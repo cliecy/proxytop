@@ -24,7 +24,7 @@ env:
 
 jobs:
   verify:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -48,7 +48,7 @@ jobs:
 
   build:
     needs: verify
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -58,8 +58,16 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
+      - name: Import pinned macOS release identity
+        env:
+          MACOS_RELEASE_P12: ${{ secrets.MACOS_RELEASE_P12 }}
+          MACOS_RELEASE_PASSWORD: ${{ secrets.MACOS_RELEASE_PASSWORD }}
+        run: bash "$GITHUB_WORKSPACE/.github/import-macos-key.sh"
       - name: Build release asset
         run: bash scripts/build-release.sh "${RELEASE_TAG#v}" arm64 "$RUNNER_TEMP/proxytop-release"
+      - name: Remove temporary signing keychain
+        if: always() && env.RELEASE_KEYCHAIN != ''
+        run: security delete-keychain "$RELEASE_KEYCHAIN"
       - uses: actions/upload-artifact@v4
         with:
           name: proxytop-arm64
@@ -70,7 +78,7 @@ jobs:
 
   build-app:
     needs: verify
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -100,12 +108,22 @@ jobs:
           security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
           security set-key-partition-list -S apple-tool:,apple: -s -k temp "$KEYCHAIN" >/dev/null
           IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Developer ID Application/ {print $2}')"
+          test -n "$IDENTITY"
           echo "PROXYTOP_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+      - name: Import pinned macOS release identity
+        if: env.PROXYTOP_SIGN_IDENTITY == '-'
+        env:
+          MACOS_RELEASE_P12: ${{ secrets.MACOS_RELEASE_P12 }}
+          MACOS_RELEASE_PASSWORD: ${{ secrets.MACOS_RELEASE_PASSWORD }}
+        run: bash "$GITHUB_WORKSPACE/.github/import-macos-key.sh"
       - name: Build app bundle
         env:
           PROXYTOP_SIGN_IDENTITY: ${{ env.PROXYTOP_SIGN_IDENTITY }}
           PROXYTOP_VERSION: ${{ env.RELEASE_TAG != '' && env.RELEASE_TAG || '1.3.0' }}
         run: bash scripts/build-app.sh
+      - name: Remove temporary signing keychain
+        if: always() && env.RELEASE_KEYCHAIN != ''
+        run: security delete-keychain "$RELEASE_KEYCHAIN"
       - name: Package DMG and notarize
         env:
           PROXYTOP_NOTARY_KEY_ID: ${{ secrets.PROXYTOP_NOTARY_KEY_ID }}

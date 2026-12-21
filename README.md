@@ -55,11 +55,7 @@ brew tap cliecy/tap
 brew install --cask cliecy/tap/proxytop-app
 ```
 
-Until the project is signed and notarized with a Developer ID certificate, Gatekeeper will block the first launch of a downloaded build. Open it once with right-click → Open, or run:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Proxytop.app"
-```
+Releases use a dedicated self-signed certificate for the app, embedded daemon and CLI. If macOS cannot verify the developer, check the download and follow [Apple’s first-launch instructions](https://support.apple.com/en-us/102445) only if you trust the source. The self-signed release has no Apple notarization.
 
 ### Build from source
 

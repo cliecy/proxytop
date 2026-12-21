@@ -41,6 +41,10 @@ archive="${artifact}.tar.gz"
 
 bun build --compile --outfile="$artifact" src/index.ts
 test -x "$artifact"
+if [[ -n ${MACOS_RELEASE_ID:-} ]]; then
+  codesign --force --timestamp=none --identifier cliecy.proxytop.cli --sign "$MACOS_RELEASE_ID" "$artifact"
+  codesign --verify --strict -R="certificate leaf = H\"$MACOS_RELEASE_ID\"" "$artifact"
+fi
 tar -czf "$archive" -C "$output_dir" "$(basename "$artifact")"
 shasum -a 256 "$archive" > "$archive.sha256"
 
