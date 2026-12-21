@@ -32,7 +32,12 @@ cp "$ROOT/app/Resources/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
 # 4. Code signing. A real Developer ID identity enables hardened runtime and
 #    is required for notarization. Without one we fall back to ad-hoc.
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
-  codesign --force --deep --sign - "$APP_DIR" >/dev/null 2>&1 || true
+  for target in "$APP_DIR/Contents/Resources/proxytop" "$APP_DIR"; do
+    codesign --force --timestamp=none --sign "${MACOS_RELEASE_ID:--}" "$target"
+    if [[ -n ${MACOS_RELEASE_ID:-} ]]; then
+      codesign --verify --strict --deep -R="certificate leaf = H\"$MACOS_RELEASE_ID\"" "$target"
+    fi
+  done
 else
   codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP_DIR/Contents/Resources/proxytop"
   codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP_DIR"
