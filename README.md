@@ -69,13 +69,12 @@ The app embeds the engine as a daemon (`proxytop daemon --supervised`) communica
 ### Release pipeline
 
 ```bash
-scripts/build-app.sh        # engine + Swift shell -> Proxytop.app (ad-hoc signed)
+scripts/build-app.sh        # engine + Swift shell -> Proxytop.app (ad-hoc signed locally)
 scripts/package-dmg.sh      # -> Proxytop-<version>.dmg (+ notarization with PROXYTOP_NOTARY_*)
 ```
 
-The release workflow signs with a Developer ID certificate and notarizes the DMG when the following repository secrets are configured:
+In `.github/workflows/release.yml`, the CLI archive is signed with the pinned self-signed identity (`MACOS_RELEASE_P12` / `MACOS_RELEASE_PASSWORD` via `.github/import-macos-key.sh`). The menu bar app signs with a Developer ID certificate if `PROXYTOP_CERT_B64` / `PROXYTOP_CERT_PASSWORD` are configured; otherwise it falls back to the same pinned self-signed identity (without Apple notarization). DMG notarization runs when the following repository secrets are configured:
 
-- `PROXYTOP_CERT_B64` / `PROXYTOP_CERT_PASSWORD` — Developer ID Application `.p12`
 - `PROXYTOP_NOTARY_KEY_ID` / `PROXYTOP_NOTARY_KEY_ISSUER_ID` / `PROXYTOP_NOTARY_KEY_B64` — App Store Connect API key (or `PROXYTOP_APPLE_ID` / `PROXYTOP_APPLE_PASSWORD` / `PROXYTOP_APPLE_TEAM_ID`)
 
 The Homebrew cask (`proxytop-app`) lives in the [cliecy/tap](https://github.com/cliecy/homebrew-tap) tap and is updated automatically on each release.
