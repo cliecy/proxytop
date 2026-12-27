@@ -1,7 +1,6 @@
 # proxytop
 
 [![CI](https://github.com/cliecy/proxytop/actions/workflows/ci.yml/badge.svg)](https://github.com/cliecy/proxytop/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/proxytop.svg)](https://www.npmjs.com/package/proxytop)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 `proxytop` is a macOS terminal dashboard for answering whether each application is using a local proxy, VPN/TUN, overlay network, or physical interface.
@@ -15,18 +14,14 @@ It correlates system HTTP/HTTPS/SOCKS settings, local listeners, configured VPN 
 
 ## Install
 
-Run without installing:
+Via Homebrew ([cliecy/homebrew-tap](https://github.com/cliecy/homebrew-tap)):
 
 ```bash
-bunx proxytop
-```
-
-Or install globally:
-
-```bash
-bun add --global proxytop
+brew install cliecy/tap/proxytop
 proxytop
 ```
+
+Or download the arm64 archive from [GitHub Releases](https://github.com/cliecy/proxytop/releases).
 
 Run from source:
 
